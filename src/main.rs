@@ -22,4 +22,6 @@ fn main() {
     println!("{:?}",cli);
     let config = InputDiscoveryConfig::new(cli.files, cli.directory);
     println!("{:?}",config);
+    let pcap_files = config.validate_pcap_file();
+    println!("{:?}",pcap_files);
 }

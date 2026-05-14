@@ -1,5 +1,5 @@
 use std::path::PathBuf;
-
+#[derive(Debug)]
 pub enum InputDiscoveryError {
     FileDoesNotExist(PathBuf),
     PathIsNotFile(PathBuf),
