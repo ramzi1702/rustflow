@@ -1,6 +1,6 @@
 [package]
 name = "rustflow"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 authors = ["ZERHOUNI Ramzi <m.zerhouni@myskolae.fr>"]
 description = "RustFlow is a CLI application written in Rust that analyzes network traffic from `.pcap` files."
