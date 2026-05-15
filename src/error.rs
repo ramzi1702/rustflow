@@ -1,11 +1,11 @@
-use std::path::PathBuf;
+#[allow(dead_code)]
 #[derive(Debug)]
 pub enum InputDiscoveryError {
-    FileDoesNotExist(PathBuf),
-    PathIsNotFile(PathBuf),
-    DirectoryDoesNotExist(PathBuf),
-    PathIsNotDirectory(PathBuf),
-    InvalidPcapExtension(PathBuf),
+    FileDoesNotExist( ),
+    PathIsNotFile( ),
+    DirectoryDoesNotExist( ),
+    PathIsNotDirectory( ),
+    InvalidPcapExtension( ),
     NoValidPcapFilesFound,
     IoError(std::io::Error),
 }
