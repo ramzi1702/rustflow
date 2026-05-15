@@ -73,6 +73,14 @@ The project focuses on traffic observation and session analysis between clients 
 - Traffic statistics
 
 ### CLI
+rustflow v 0.1.1:
+
+```bash
+rustflow --help
+rustflow --files capture.pcap
+rustflow --directory ./data
+rustflow --verbose --directory ./data
+```
 Example:
 
 ```bash

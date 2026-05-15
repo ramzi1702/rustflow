@@ -1,6 +1,30 @@
 [package]
 name = "rustflow"
-version = "0.1.0"
+version = "0.1.2"
 edition = "2024"
+authors = ["ZERHOUNI Ramzi <m.zerhouni@myskolae.fr>"]
+description = "RustFlow is a CLI application written in Rust that analyzes network traffic from `.pcap` files."
 
 [dependencies]
+# CLI
+clap = { version = "4.6.1", features = ["derive"] }
+
+# Error handling
+thiserror = "2.0.18"
+anyhow = "1.0.102"
+
+# PCAP file reading + packet decoding
+pcap-file = "2.0.0"
+etherparse = "0.20.1"
+
+# Output: tables, CSV, JSON
+tabled = "0.20.0"
+csv = "1.4.0"
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.149"
+
+# Progress bar for large PCAP files
+indicatif = "0.18.4"
+
+[features]
+default = []
