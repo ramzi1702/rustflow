@@ -5,6 +5,7 @@ mod error;
 use clap::Parser;
 use cli::Cli;
 use pcap::discovery::InputDiscoveryConfig;
+use crate::pcap::{parser::{read_capture_files, summarize_captures}, types::CaptureFile};
 
 fn main() {
     let cli = Cli::parse().validate_or_exit();
@@ -14,6 +15,6 @@ fn main() {
     } else {
         config.validate_pcap_file()
     };
-    
-    println!("{:?}", files);
+    let capture_files:Vec<CaptureFile> = read_capture_files(files).unwrap();
+    println!("{:?}",summarize_captures(capture_files));
 }

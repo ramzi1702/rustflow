@@ -73,16 +73,28 @@ The project focuses on traffic observation and session analysis between clients 
 - Traffic statistics
 
 ### CLI
-rustflow v 0.1.1:
+rustflow v 0.1.5:
 
 ```bash
 rustflow --help
 rustflow --files capture.pcap
 rustflow --directory ./data
-rustflow --verbose --directory ./data
 ```
 Example:
 
 ```bash
 rustflow analyze capture.pcap
+```
+
+## Current capabilities
+
+RustFlow currently supports:
+
+- CLI input through files or directories
+- `.pcap` and `.pcapng` input files
+- raw packet reading
+- packet count summary
+- captured byte count summary
+
+Protocol decoding and session analysis are not implemented yet.
 
