@@ -1,9 +1,9 @@
 use etherparse::{InternetSlice, LinkSlice, SlicedPacket, TransportSlice};
 
 use crate::pcap::metadata::{
-    DecodedPacket, EthernetMetadata, MacAddr, NetworkMetadata, TransportMetadata,
+    DecodedFile, DecodedPacket, EthernetMetadata, MacAddr, NetworkMetadata, TransportMetadata,
 };
-use crate::pcap::types::RawPacket;
+use crate::pcap::types::{CaptureFile, RawPacket};
 use std::net::{Ipv4Addr, Ipv6Addr};
 
 pub fn decode_packet(packet: &RawPacket) -> DecodedPacket {
@@ -90,4 +90,14 @@ pub fn decode_packet(packet: &RawPacket) -> DecodedPacket {
         network,
         transport,
     }
+}
+
+pub fn decode_capture_files(capture_files: &[CaptureFile]) -> Vec<DecodedFile> {
+    capture_files
+        .iter()
+        .map(|cf| DecodedFile {
+            source_file: cf.path.clone(),
+            packets: cf.packets.iter().map(decode_packet).collect(),
+        })
+        .collect()
 }
