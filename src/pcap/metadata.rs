@@ -73,3 +73,10 @@ pub struct DecodedPacket {
     pub network: Option<NetworkMetadata>,
     pub transport: Option<TransportMetadata>,
 }
+
+#[derive(Debug)]
+#[allow(dead_code)]
+pub struct DecodedFile {
+    pub source_file: PathBuf,
+    pub packets: Vec<DecodedPacket>,
+}

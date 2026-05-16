@@ -16,6 +16,14 @@ pub struct Cli {
 
     #[arg(short, long)]
     pub verbose: bool,
+
+    /// Display all packets in a table
+    #[arg(short, long, conflicts_with = "range")]
+    pub all: bool,
+
+    /// Display packets in range: --range FROM TO  (e.g. --range 2 10)
+    #[arg(short, long, value_names = ["FROM", "TO"], num_args = 2)]
+    pub range: Option<Vec<usize>>,
 }
 
 impl Cli {
