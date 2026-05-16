@@ -1,6 +1,6 @@
-use std::{fs,path::PathBuf};
 use crate::error::InputDiscoveryError as e;
 use std::io;
+use std::{fs, path::PathBuf};
 
 #[derive(Debug)]
 pub struct InputDiscoveryConfig {
@@ -9,10 +9,7 @@ pub struct InputDiscoveryConfig {
 }
 
 impl InputDiscoveryConfig {
-    pub fn new(
-        files: Vec<PathBuf>,
-        directory: Option<PathBuf>,
-    ) -> Self {
+    pub fn new(files: Vec<PathBuf>, directory: Option<PathBuf>) -> Self {
         Self { files, directory }
     }
 }
@@ -38,7 +35,7 @@ impl InputDiscoveryConfig {
 impl InputDiscoveryConfig {
     pub fn validate_directory(self) -> Vec<PathBuf> {
         let mut files: Vec<PathBuf> = Vec::new();
-        
+
         let entries = match fs::read_dir(self.directory.as_ref().unwrap()) {
             Ok(entries) => entries,
             Err(_err) => {

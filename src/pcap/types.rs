@@ -11,7 +11,7 @@ pub struct RawPacket {
     pub data: Vec<u8>,
 }
 
-#[derive(Debug,PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq)]
 #[allow(dead_code)]
 pub enum CaptureFormat {
     Pcap,
