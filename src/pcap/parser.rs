@@ -82,14 +82,14 @@ pub fn read_capture_files(
 
 }
 
-pub fn summarize_captures(capture_files: Vec<CaptureFile>) 
+pub fn summarize_captures(capture_files: &Vec<CaptureFile>) 
     -> CaptureReadSummary {
     let mut file_count = 0;
     let mut packet_count = 0;
     let mut total_captured_bytes = 0;
     for capture_file in capture_files {
         file_count+=1;
-        for packet in capture_file.packets {
+        for packet in &capture_file.packets {
             packet_count+=1;
             total_captured_bytes += packet.captured_len;
         }

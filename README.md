@@ -98,3 +98,16 @@ RustFlow currently supports:
 
 Protocol decoding and session analysis are not implemented yet.
 
+## Current decoding support
+
+RustFlow can currently decode basic packet metadata from Ethernet-based captures:
+
+- Ethernet source/destination MAC addresses
+- EtherType
+- IPv4 source/destination addresses
+- IPv6 source/destination addresses
+- TCP source/destination ports and main flags
+- UDP source/destination ports and payload length
+- ICMPv4 / ICMPv6 identification
+
+Session grouping, tables, CSV/JSON export, and graphs are not implemented yet.
