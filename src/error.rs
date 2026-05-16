@@ -2,9 +2,9 @@ use std::path::PathBuf;
 
 #[derive(Debug)]
 pub enum InputDiscoveryError {
-    PathIsNotFile( ),
-    DirectoryDoesNotExist( ),
-    InvalidPcapExtension( ),
+    PathIsNotFile(),
+    DirectoryDoesNotExist(),
+    InvalidPcapExtension(),
 }
 #[derive(Debug)]
 pub enum PcapReadError {

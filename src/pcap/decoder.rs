@@ -1,20 +1,24 @@
-use etherparse::{LinkSlice, SlicedPacket,InternetSlice,TransportSlice};
+use etherparse::{InternetSlice, LinkSlice, SlicedPacket, TransportSlice};
 
-use std::net::{Ipv4Addr, Ipv6Addr};
-use crate::pcap::metadata::{MacAddr,EthernetMetadata,NetworkMetadata,TransportMetadata,DecodedPacket};
+use crate::pcap::metadata::{
+    DecodedPacket, EthernetMetadata, MacAddr, NetworkMetadata, TransportMetadata,
+};
 use crate::pcap::types::RawPacket;
-
+use std::net::{Ipv4Addr, Ipv6Addr};
 
 pub fn decode_packet(packet: &RawPacket) -> DecodedPacket {
     let sliced = SlicedPacket::from_ethernet(&packet.data);
 
     let Ok(sliced) = sliced else {
-        return DecodedPacket { 
-            source_file:packet.source_file.clone(),
+        return DecodedPacket {
+            source_file: packet.source_file.clone(),
             index: packet.index,
-            timestamp:packet.timestamp,
-            captured_len:packet.captured_len,
-            ethernet: None, network: None, transport: None };
+            timestamp: packet.timestamp,
+            captured_len: packet.captured_len,
+            ethernet: None,
+            network: None,
+            transport: None,
+        };
     };
 
     // --- Link layer ---
@@ -22,8 +26,8 @@ pub fn decode_packet(packet: &RawPacket) -> DecodedPacket {
         if let LinkSlice::Ethernet2(eth) = link {
             let header = eth.to_header();
             Some(EthernetMetadata {
-                src_mac:    MacAddr(header.source),
-                dst_mac:    MacAddr(header.destination),
+                src_mac: MacAddr(header.source),
+                dst_mac: MacAddr(header.destination),
                 ether_type: header.ether_type.0,
             })
         } else {
@@ -36,16 +40,16 @@ pub fn decode_packet(packet: &RawPacket) -> DecodedPacket {
         InternetSlice::Ipv4(ipv4) => {
             let h = ipv4.header();
             NetworkMetadata::Ipv4 {
-                src:      Ipv4Addr::from(h.source()),
-                dst:      Ipv4Addr::from(h.destination()),
+                src: Ipv4Addr::from(h.source()),
+                dst: Ipv4Addr::from(h.destination()),
                 protocol: h.protocol().0,
             }
         }
         InternetSlice::Ipv6(ipv6) => {
             let h = ipv6.header();
             NetworkMetadata::Ipv6 {
-                src:         Ipv6Addr::from(h.source()),
-                dst:         Ipv6Addr::from(h.destination()),
+                src: Ipv6Addr::from(h.source()),
+                dst: Ipv6Addr::from(h.destination()),
                 next_header: h.next_header().0,
             }
         }
@@ -59,17 +63,17 @@ pub fn decode_packet(packet: &RawPacket) -> DecodedPacket {
             TransportMetadata::Tcp {
                 src_port: h.source_port,
                 dst_port: h.destination_port,
-                syn:      h.syn,
-                ack:      h.ack,
-                fin:      h.fin,
-                rst:      h.rst,
+                syn: h.syn,
+                ack: h.ack,
+                fin: h.fin,
+                rst: h.rst,
             }
         }
         TransportSlice::Udp(udp) => {
             let h = udp.to_header();
             TransportMetadata::Udp {
-                src_port:    h.source_port,
-                dst_port:    h.destination_port,
+                src_port: h.source_port,
+                dst_port: h.destination_port,
                 payload_len: h.length.saturating_sub(8), // UDP header is 8 bytes
             }
         }
@@ -77,10 +81,13 @@ pub fn decode_packet(packet: &RawPacket) -> DecodedPacket {
         TransportSlice::Icmpv6(_) => TransportMetadata::Icmpv6,
     });
 
-    DecodedPacket { 
-        source_file:packet.source_file.clone(),
+    DecodedPacket {
+        source_file: packet.source_file.clone(),
         index: packet.index,
-        timestamp:packet.timestamp,
-        captured_len:packet.captured_len,
-        ethernet, network, transport }
+        timestamp: packet.timestamp,
+        captured_len: packet.captured_len,
+        ethernet,
+        network,
+        transport,
+    }
 }
