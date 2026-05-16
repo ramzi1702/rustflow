@@ -27,6 +27,7 @@ impl InputDiscoveryConfig {
             }
             match file.extension().and_then(|e| e.to_str()) {
                 Some("pcap") => files.push(file),
+                Some("pcapng") => files.push(file),
                 Some(_) | None => eprintln!("{:?}", e::InvalidPcapExtension()),
             }
         }
@@ -62,6 +63,7 @@ impl InputDiscoveryConfig {
 
             match file.extension().and_then(|e| e.to_str()) {
                 Some("pcap") => files.push(file),
+                Some("pcapng") => files.push(file),
                 Some(_) | None => eprintln!("{:?}", e::InvalidPcapExtension()),
             }
         }

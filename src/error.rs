@@ -1,11 +1,15 @@
-#[allow(dead_code)]
+use std::path::PathBuf;
+
 #[derive(Debug)]
 pub enum InputDiscoveryError {
-    FileDoesNotExist( ),
     PathIsNotFile( ),
     DirectoryDoesNotExist( ),
-    PathIsNotDirectory( ),
     InvalidPcapExtension( ),
-    NoValidPcapFilesFound,
-    IoError(std::io::Error),
+}
+#[derive(Debug)]
+pub enum PcapReadError {
+    UnsupportedFormat(),
+    #[allow(dead_code)]
+    PacketReadError(PathBuf),
+    EmptyCapture(),
 }
