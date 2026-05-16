@@ -1,11 +1,11 @@
 use std::fs::File;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use pcap_file::pcap::PcapReader;
 use pcap_file::pcapng::{PcapNgReader,blocks::Block};
 use crate::pcap::types::{CaptureFile, CaptureFormat, CaptureReadSummary, RawPacket};
 use crate::error::PcapReadError;
 pub fn detect_capture_format(
-    file: &PathBuf,
+    file: &Path,
 ) -> Result<CaptureFormat, PcapReadError>{
     match file.extension().and_then(|e| e.to_str()) {
         Some("pcap") => Ok(CaptureFormat::Pcap),
@@ -27,7 +27,7 @@ pub fn parse_packets(file: &PathBuf, format: &CaptureFormat
             let pkt = pkt.map_err(|_| PcapReadError::PacketReadError(file_e.clone()))?;
             packets.push(RawPacket {
                 source_file:file.clone(),
-                index:index,
+                index,
                 timestamp:pkt.timestamp,
                 captured_len:pkt.data.len(),
                 data: pkt.data.into_owned()
