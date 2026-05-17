@@ -1,11 +1,12 @@
-// src/session/builder.rs
 use indexmap::IndexMap; // ← was std::collections::HashMap
 use std::net::IpAddr;
 
-use crate::pcap::metadata::{DecodedFile, DecodedPacket, NetworkMetadata, TransportMetadata};
-use crate::session::types::{
-    Endpoint, Layer2, Layer3, Layer4, NetworkSession, PacketDirection, SessionKey, SessionPacket,
-    SessionProtocol,
+use crate::{
+    pcap::metadata::{DecodedFile, DecodedPacket, NetworkMetadata, TransportMetadata},
+    session::types::{
+        Endpoint, Layer2, Layer3, Layer4, NetworkSession, PacketDirection, SessionKey,
+        SessionPacket, SessionProtocol,
+    },
 };
 
 pub fn build_sessions(decoded_files: &[DecodedFile]) -> Vec<NetworkSession> {

@@ -8,25 +8,24 @@ use std::path::PathBuf;
 #[command(about)]
 
 pub struct Cli {
+    /// One or more pcap files to analyze. Can be repeated: -f a.pcap -f b.pcap
     #[arg(short, long, value_name = "PCAP_FILE")]
     pub files: Vec<PathBuf>,
 
+    /// A directory to scan for pcap files instead of specifying them individually
     #[arg(short, long, value_name = "PCAP_FOLDER")]
     pub directory: Option<PathBuf>,
 
-    #[arg(short, long)]
-    pub verbose: bool,
-
-    /// Print per-session detail
+    /// Show sessions table
     #[arg(short, long)]
     pub sessions: bool,
 
-    /// Display all packets in a table
-    #[arg(short, long, conflicts_with = "range")]
-    pub all: bool,
+    /// Show packets table (all packets, or combined with --range)
+    #[arg(short, long)]
+    pub packets: bool,
 
-    /// Display packets in range: --range FROM TO  (e.g. --range 2 10)
-    #[arg(short, long, value_names = ["FROM", "TO"], num_args = 2)]
+    /// Restrict packet display to a range: --range FROM TO
+    #[arg(short, long, value_names = ["FROM", "TO"], num_args = 2, requires = "packets")]
     pub range: Option<Vec<usize>>,
 }
 

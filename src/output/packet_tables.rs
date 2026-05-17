@@ -1,5 +1,5 @@
-use crate::pcap::metadata::{DecodedFile, DecodedPacket};
-use crate::pcap::metadata::{NetworkMetadata, TransportMetadata};
+use crate::pcap::metadata::{DecodedFile, DecodedPacket, NetworkMetadata, TransportMetadata};
+use std::path::PathBuf;
 use tabled::{Table, Tabled};
 
 #[derive(Tabled)]
@@ -120,28 +120,39 @@ pub fn packet_to_table_row(decoded: &DecodedPacket) -> PacketTableRow {
     }
 }
 
-pub fn display_all(decoded_files: &Vec<DecodedFile>) {
-    for df in decoded_files {
-        println!("\n{}", df.source_file.display());
-        let rows: Vec<PacketTableRow> = df.packets.iter().map(packet_to_table_row).collect();
+pub fn display_all_for_file(decoded_files: &[DecodedFile], source_file: &PathBuf) {
+    let rows: Vec<PacketTableRow> = decoded_files
+        .iter()
+        .find(|df| &df.source_file == source_file)
+        .map(|df| df.packets.iter().map(packet_to_table_row).collect())
+        .unwrap_or_default();
+
+    if !rows.is_empty() {
         println!("{}", Table::new(rows));
     }
 }
 
-pub fn display_range(decoded_files: &Vec<DecodedFile>, from: usize, to: usize) {
-    for df in decoded_files {
-        let rows: Vec<PacketTableRow> = df
-            .packets
-            .iter()
-            .filter(|pkt| pkt.index >= from && pkt.index <= to)
-            .map(packet_to_table_row)
-            .collect();
+pub fn display_range_for_file(
+    decoded_files: &[DecodedFile],
+    source_file: &PathBuf,
+    from: usize,
+    to: usize,
+) {
+    let rows: Vec<PacketTableRow> = decoded_files
+        .iter()
+        .find(|df| &df.source_file == source_file)
+        .map(|df| {
+            df.packets
+                .iter()
+                .filter(|pkt| pkt.index >= from && pkt.index <= to)
+                .map(packet_to_table_row)
+                .collect()
+        })
+        .unwrap_or_default();
 
-        if rows.is_empty() {
-            continue;
-        }
-
-        println!("\n{}", df.source_file.display());
+    if rows.is_empty() {
+        println!("  No packets in range [{}, {}].", from, to);
+    } else {
         println!("{}", Table::new(rows));
     }
 }

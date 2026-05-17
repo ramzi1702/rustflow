@@ -1,8 +1,6 @@
-use std::path::PathBuf;
-use std::time::Duration;
+use std::{path::PathBuf, time::Duration};
 
 #[derive(Debug)]
-#[allow(dead_code)]
 pub struct RawPacket {
     pub source_file: PathBuf,
     pub index: usize,
@@ -12,15 +10,14 @@ pub struct RawPacket {
 }
 
 #[derive(Debug, PartialEq, Eq)]
-#[allow(dead_code)]
 pub enum CaptureFormat {
     Pcap,
     PcapNg,
 }
 #[derive(Debug)]
-#[allow(dead_code)]
 pub struct CaptureFile {
     pub path: PathBuf,
+    #[allow(dead_code)]
     pub format: CaptureFormat,
     pub packets: Vec<RawPacket>,
 }

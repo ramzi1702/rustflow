@@ -1,10 +1,18 @@
-use crate::error::PcapReadError;
-use crate::pcap::types::{CaptureFile, CaptureFormat, RawPacket};
-use pcap_file::pcap::PcapReader;
-use pcap_file::pcapng::{PcapNgReader, blocks::Block};
-use std::fs::File;
-use std::path::{Path, PathBuf};
-use std::time::Duration;
+use crate::{
+    error::PcapReadError,
+    pcap::types::{CaptureFile, CaptureFormat, RawPacket},
+};
+use pcap_file::{
+    pcap::PcapReader,
+    pcapng::{PcapNgReader, blocks::Block},
+};
+
+use std::{
+    fs::File,
+    path::{Path, PathBuf},
+    time::Duration,
+};
+
 pub fn detect_capture_format(file: &Path) -> Result<CaptureFormat, PcapReadError> {
     match file.extension().and_then(|e| e.to_str()) {
         Some("pcap") => Ok(CaptureFormat::Pcap),
