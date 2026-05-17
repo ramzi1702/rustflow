@@ -73,16 +73,41 @@ The project focuses on traffic observation and session analysis between clients 
 - Traffic statistics
 
 ### CLI
-rustflow v 0.1.1:
+rustflow v 0.1.5:
 
 ```bash
 rustflow --help
 rustflow --files capture.pcap
 rustflow --directory ./data
-rustflow --verbose --directory ./data
 ```
 Example:
 
 ```bash
 rustflow analyze capture.pcap
+```
 
+## Current capabilities
+
+RustFlow currently supports:
+
+- CLI input through files or directories
+- `.pcap` and `.pcapng` input files
+- raw packet reading
+- packet count summary
+- captured byte count summary
+
+Protocol decoding and session analysis are not implemented yet.
+
+## Current decoding support
+
+RustFlow can currently decode basic packet metadata from Ethernet-based captures:
+
+- Ethernet source/destination MAC addresses
+- EtherType
+- IPv4 source/destination addresses
+- IPv6 source/destination addresses
+- TCP source/destination ports and main flags
+- UDP source/destination ports and payload length
+- ICMPv4 / ICMPv6 identification
+
+Session grouping, tables, CSV/JSON export, and graphs are not implemented yet.
