@@ -18,7 +18,6 @@ impl std::fmt::Display for MacAddr {
     }
 }
 
-#[allow(dead_code)]
 #[derive(Debug)]
 pub struct EthernetMetadata {
     pub src_mac: MacAddr,
@@ -26,7 +25,6 @@ pub struct EthernetMetadata {
     pub ether_type: u16,
 }
 
-#[allow(dead_code)]
 #[derive(Debug)]
 pub enum NetworkMetadata {
     Ipv4 {
@@ -42,7 +40,6 @@ pub enum NetworkMetadata {
     Arp, // no IP-level src/dst, just signal the protocol
 }
 
-#[allow(dead_code)]
 #[derive(Debug)]
 pub enum TransportMetadata {
     Tcp {
@@ -56,13 +53,14 @@ pub enum TransportMetadata {
     Udp {
         src_port: u16,
         dst_port: u16,
+
+        #[allow(dead_code)]
         payload_len: u16,
     },
     Icmpv4,
     Icmpv6,
 }
 
-#[allow(dead_code)]
 #[derive(Debug)]
 pub struct DecodedPacket {
     pub source_file: PathBuf,
@@ -75,7 +73,6 @@ pub struct DecodedPacket {
 }
 
 #[derive(Debug)]
-#[allow(dead_code)]
 pub struct DecodedFile {
     pub source_file: PathBuf,
     pub packets: Vec<DecodedPacket>,

@@ -1,8 +1,7 @@
 // src/session/stats.rs
 use crate::session::types::{NetworkSession, PacketDirection};
-use std::path::PathBuf;
-use std::time::Duration;
 
+use std::{path::PathBuf, time::Duration};
 #[allow(dead_code)]
 #[derive(Debug)]
 pub struct SessionStats {

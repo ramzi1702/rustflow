@@ -1,6 +1,5 @@
 use crate::error::InputDiscoveryError as e;
-use std::io;
-use std::{fs, path::PathBuf};
+use std::{fs, io, path::PathBuf};
 
 #[derive(Debug)]
 pub struct InputDiscoveryConfig {

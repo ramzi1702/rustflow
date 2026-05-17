@@ -1,9 +1,10 @@
-use etherparse::{InternetSlice, LinkSlice, SlicedPacket, TransportSlice};
-
-use crate::pcap::metadata::{
-    DecodedFile, DecodedPacket, EthernetMetadata, MacAddr, NetworkMetadata, TransportMetadata,
+use crate::pcap::{
+    metadata::{
+        DecodedFile, DecodedPacket, EthernetMetadata, MacAddr, NetworkMetadata, TransportMetadata,
+    },
+    types::{CaptureFile, RawPacket},
 };
-use crate::pcap::types::{CaptureFile, RawPacket};
+use etherparse::{InternetSlice, LinkSlice, SlicedPacket, TransportSlice};
 use std::net::{Ipv4Addr, Ipv6Addr};
 
 pub fn decode_packet(packet: &RawPacket) -> DecodedPacket {
