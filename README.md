@@ -111,3 +111,8 @@ RustFlow can currently decode basic packet metadata from Ethernet-based captures
 - ICMPv4 / ICMPv6 identification
 
 Session grouping, tables, CSV/JSON export, and graphs are not implemented yet.
+
+## Current session grouping
+
+Current session grouping supports TCP, UDP, ICMPv4, ICMPv6, and ARP.
+Other protocols may be ignored during session grouping.

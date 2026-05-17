@@ -1,5 +1,5 @@
 use crate::error::PcapReadError;
-use crate::pcap::types::{CaptureFile, CaptureFormat, CaptureReadSummary, RawPacket};
+use crate::pcap::types::{CaptureFile, CaptureFormat, RawPacket};
 use pcap_file::pcap::PcapReader;
 use pcap_file::pcapng::{PcapNgReader, blocks::Block};
 use std::fs::File;
@@ -79,22 +79,4 @@ pub fn read_capture_files(files: Vec<PathBuf>) -> Result<Vec<CaptureFile>, PcapR
     }
 
     Ok(capture_files)
-}
-
-pub fn summarize_captures(capture_files: &Vec<CaptureFile>) -> CaptureReadSummary {
-    let mut file_count = 0;
-    let mut packet_count = 0;
-    let mut total_captured_bytes = 0;
-    for capture_file in capture_files {
-        file_count += 1;
-        for packet in &capture_file.packets {
-            packet_count += 1;
-            total_captured_bytes += packet.captured_len;
-        }
-    }
-    CaptureReadSummary {
-        file_count,
-        packet_count,
-        total_captured_bytes,
-    }
 }
