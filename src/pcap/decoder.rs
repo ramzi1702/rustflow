@@ -1,11 +1,31 @@
-use etherparse::{InternetSlice, LinkSlice, SlicedPacket, TransportSlice};
-
-use crate::pcap::metadata::{
-    DecodedFile, DecodedPacket, EthernetMetadata, MacAddr, NetworkMetadata, TransportMetadata,
+//! Packet decoder.
+//!
+//! This module converts raw packet bytes into structured network metadata.
+//!
+//! It uses `etherparse` to decode Ethernet-based packets and extract link,
+//! network, and transport layer information.
+use crate::pcap::{
+    metadata::{
+        DecodedFile, DecodedPacket, EthernetMetadata, MacAddr, NetworkMetadata, TransportMetadata,
+    },
+    types::{CaptureFile, RawPacket},
 };
-use crate::pcap::types::{CaptureFile, RawPacket};
+use etherparse::{InternetSlice, LinkSlice, SlicedPacket, TransportSlice};
 use std::net::{Ipv4Addr, Ipv6Addr};
 
+/// Decodes one raw packet into network metadata.
+///
+/// The decoder currently assumes that packet data starts with an Ethernet frame.
+/// If decoding fails, the function returns a [`DecodedPacket`] with empty
+/// metadata fields instead of panicking.
+///
+/// Extracted metadata can include:
+/// - Ethernet source/destination MAC addresses
+/// - EtherType
+/// - IPv4 or IPv6 addresses
+/// - TCP or UDP ports
+/// - TCP flags
+/// - ICMPv4 or ICMPv6 markers
 pub fn decode_packet(packet: &RawPacket) -> DecodedPacket {
     let sliced = SlicedPacket::from_ethernet(&packet.data);
 
@@ -91,7 +111,14 @@ pub fn decode_packet(packet: &RawPacket) -> DecodedPacket {
         transport,
     }
 }
-
+/// Decodes all packets from multiple capture files.
+///
+/// This function preserves the file-level structure by returning one
+/// [`DecodedFile`] per input [`CaptureFile`].
+///
+/// # Returns
+///
+/// A vector of decoded files, each containing decoded packet metadata.
 pub fn decode_capture_files(capture_files: &[CaptureFile]) -> Vec<DecodedFile> {
     capture_files
         .iter()

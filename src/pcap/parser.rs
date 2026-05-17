@@ -1,10 +1,35 @@
-use crate::error::PcapReadError;
-use crate::pcap::types::{CaptureFile, CaptureFormat, CaptureReadSummary, RawPacket};
-use pcap_file::pcap::PcapReader;
-use pcap_file::pcapng::{PcapNgReader, blocks::Block};
-use std::fs::File;
-use std::path::{Path, PathBuf};
-use std::time::Duration;
+//! Capture file parser.
+//!
+//! This module reads `.pcap` and `.pcapng` files and converts them into
+//! internal [`CaptureFile`] and [`RawPacket`] structures.
+//!
+//! It does not decode protocols. Packet decoding is handled later by the
+//! `decoder` module.
+
+use crate::{
+    error::PcapReadError,
+    pcap::types::{CaptureFile, CaptureFormat, RawPacket},
+};
+use pcap_file::{
+    pcap::PcapReader,
+    pcapng::{PcapNgReader, blocks::Block},
+};
+
+use std::{
+    fs::File,
+    path::{Path, PathBuf},
+    time::Duration,
+};
+/// Detects the capture format from a file extension.
+///
+/// Supported extensions:
+/// - `.pcap`
+/// - `.pcapng`
+///
+/// # Errors
+///
+/// Returns [`PcapReadError::UnsupportedFormat`] if the file extension is not
+/// supported or if the file has no extension.
 pub fn detect_capture_format(file: &Path) -> Result<CaptureFormat, PcapReadError> {
     match file.extension().and_then(|e| e.to_str()) {
         Some("pcap") => Ok(CaptureFormat::Pcap),
@@ -13,6 +38,23 @@ pub fn detect_capture_format(file: &Path) -> Result<CaptureFormat, PcapReadError
     }
 }
 
+/// Reads all raw packets from one capture file.
+///
+/// The function supports both classic PCAP and PCAPNG formats. It stores each
+/// packet as a [`RawPacket`] and normalizes timestamps so that the first packet
+/// starts at `0s`.
+///
+/// # Errors
+///
+/// Returns a [`PcapReadError`] if the capture cannot be read or if a packet
+/// cannot be parsed.
+///
+/// # Panics
+///
+/// This function currently panics if the file cannot be opened because it uses
+/// `File::open(...).unwrap()`.
+///
+/// This should be improved later by returning a proper error instead.
 pub fn parse_packets(
     file: &PathBuf,
     format: &CaptureFormat,
@@ -64,6 +106,15 @@ pub fn parse_packets(
 
     Ok(packets)
 }
+/// Reads one capture file and returns its raw packets.
+///
+/// This function detects the capture format, parses the file, and returns a
+/// [`CaptureFile`] containing all extracted raw packets.
+///
+/// # Errors
+///
+/// Returns a [`PcapReadError`] if the format is unsupported or if packet reading
+/// fails.
 pub fn read_capture_file(file: PathBuf) -> Result<CaptureFile, PcapReadError> {
     let capture_file = CaptureFile {
         format: detect_capture_format(&file)?,
@@ -79,22 +130,4 @@ pub fn read_capture_files(files: Vec<PathBuf>) -> Result<Vec<CaptureFile>, PcapR
     }
 
     Ok(capture_files)
-}
-
-pub fn summarize_captures(capture_files: &Vec<CaptureFile>) -> CaptureReadSummary {
-    let mut file_count = 0;
-    let mut packet_count = 0;
-    let mut total_captured_bytes = 0;
-    for capture_file in capture_files {
-        file_count += 1;
-        for packet in &capture_file.packets {
-            packet_count += 1;
-            total_captured_bytes += packet.captured_len;
-        }
-    }
-    CaptureReadSummary {
-        file_count,
-        packet_count,
-        total_captured_bytes,
-    }
 }
