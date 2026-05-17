@@ -1,3 +1,9 @@
+//! High-level display orchestration.
+//!
+//! This module coordinates all terminal output.
+//!
+//! It decides, based on [`DisplayOptions`], whether to display session tables,
+//! packet tables, packet ranges, per-file summaries, and the global summary.
 use crate::{
     output::{
         packet_tables::{display_all_for_file, display_range_for_file},
@@ -7,12 +13,38 @@ use crate::{
     session::{stats::GlobalSummary, types::NetworkSession},
 };
 
+/// User-selected display options.
+///
+/// This structure is built from CLI arguments and controls which output
+/// sections are printed.
 pub struct DisplayOptions {
+    /// Whether to display the session table.
     pub sessions: bool,
+
+    /// Whether to display the packet table.
     pub packets: bool,
+
+    /// Optional inclusive packet index range.
+    ///
+    /// When present, packet display is restricted to this range.
     pub range: Option<(usize, usize)>,
 }
 
+/// Displays all selected output sections for all analyzed files.
+///
+/// For each decoded file, this function can display:
+/// - the session table;
+/// - the packet table;
+/// - the per-file summary.
+///
+/// At the end, it always displays the global summary.
+///
+/// # Parameters
+///
+/// - `decoded_files`: decoded packet metadata grouped by file.
+/// - `network_sessions`: sessions built from decoded packets.
+/// - `global`: per-file and global session summary.
+/// - `opts`: user-selected display options.
 pub fn display_all_files(
     decoded_files: &[DecodedFile],
     network_sessions: &[NetworkSession],

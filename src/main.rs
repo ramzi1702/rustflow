@@ -1,3 +1,32 @@
+//! RustFlow application entry point.
+//!
+//! This binary analyzes network traffic from `.pcap` and `.pcapng` files.
+//!
+//! The main pipeline is:
+//!
+//! ```text
+//! CLI arguments
+//!     ↓
+//! input discovery
+//!     ↓
+//! capture file reading
+//!     ↓
+//! packet decoding
+//!     ↓
+//! session building
+//!     ↓
+//! statistics computation
+//!     ↓
+//! terminal display
+//! ```
+//!
+//! Most of the implementation is split into dedicated modules:
+//!
+//! - [`cli`] handles command-line arguments;
+//! - [`pcap`] handles input discovery, capture reading, and packet decoding;
+//! - [`session`] groups decoded packets into network sessions;
+//! - [`output`] displays packets, sessions, and summaries;
+//! - [`error`] defines project-specific error types.
 mod cli;
 mod error;
 mod output;
@@ -16,7 +45,24 @@ use crate::{
 use clap::Parser;
 use cli::Cli;
 use std::path::PathBuf;
-
+/// Runs the RustFlow analysis pipeline.
+///
+/// The function:
+///
+/// 1. parses and validates CLI arguments;
+/// 2. resolves input files or directories;
+/// 3. reads PCAP/PCAPNG capture files;
+/// 4. decodes raw packets into metadata;
+/// 5. builds bidirectional network sessions;
+/// 6. computes per-file and global summaries;
+/// 7. displays the selected output sections.
+///
+/// # Panics
+///
+/// This function currently panics if capture file reading fails because
+/// `read_capture_files(...).unwrap()` is used.
+///
+/// This should be replaced later by proper error handling.
 fn main() {
     let cli = Cli::parse().validate_or_exit();
     let config = InputDiscoveryConfig::new(cli.files, cli.directory);

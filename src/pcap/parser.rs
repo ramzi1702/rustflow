@@ -1,3 +1,11 @@
+//! Capture file parser.
+//!
+//! This module reads `.pcap` and `.pcapng` files and converts them into
+//! internal [`CaptureFile`] and [`RawPacket`] structures.
+//!
+//! It does not decode protocols. Packet decoding is handled later by the
+//! `decoder` module.
+
 use crate::{
     error::PcapReadError,
     pcap::types::{CaptureFile, CaptureFormat, RawPacket},
@@ -12,7 +20,16 @@ use std::{
     path::{Path, PathBuf},
     time::Duration,
 };
-
+/// Detects the capture format from a file extension.
+///
+/// Supported extensions:
+/// - `.pcap`
+/// - `.pcapng`
+///
+/// # Errors
+///
+/// Returns [`PcapReadError::UnsupportedFormat`] if the file extension is not
+/// supported or if the file has no extension.
 pub fn detect_capture_format(file: &Path) -> Result<CaptureFormat, PcapReadError> {
     match file.extension().and_then(|e| e.to_str()) {
         Some("pcap") => Ok(CaptureFormat::Pcap),
@@ -21,6 +38,23 @@ pub fn detect_capture_format(file: &Path) -> Result<CaptureFormat, PcapReadError
     }
 }
 
+/// Reads all raw packets from one capture file.
+///
+/// The function supports both classic PCAP and PCAPNG formats. It stores each
+/// packet as a [`RawPacket`] and normalizes timestamps so that the first packet
+/// starts at `0s`.
+///
+/// # Errors
+///
+/// Returns a [`PcapReadError`] if the capture cannot be read or if a packet
+/// cannot be parsed.
+///
+/// # Panics
+///
+/// This function currently panics if the file cannot be opened because it uses
+/// `File::open(...).unwrap()`.
+///
+/// This should be improved later by returning a proper error instead.
 pub fn parse_packets(
     file: &PathBuf,
     format: &CaptureFormat,
@@ -72,6 +106,15 @@ pub fn parse_packets(
 
     Ok(packets)
 }
+/// Reads one capture file and returns its raw packets.
+///
+/// This function detects the capture format, parses the file, and returns a
+/// [`CaptureFile`] containing all extracted raw packets.
+///
+/// # Errors
+///
+/// Returns a [`PcapReadError`] if the format is unsupported or if packet reading
+/// fails.
 pub fn read_capture_file(file: PathBuf) -> Result<CaptureFile, PcapReadError> {
     let capture_file = CaptureFile {
         format: detect_capture_format(&file)?,
