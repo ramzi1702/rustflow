@@ -17,6 +17,10 @@ pub struct Cli {
     #[arg(short, long)]
     pub verbose: bool,
 
+    /// Print per-session detail
+    #[arg(short, long)]
+    pub sessions: bool,
+
     /// Display all packets in a table
     #[arg(short, long, conflicts_with = "range")]
     pub all: bool,

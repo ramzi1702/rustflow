@@ -2,15 +2,19 @@ mod cli;
 mod error;
 mod output;
 mod pcap;
+mod session;
+use std::path::PathBuf;
 
 use crate::{
-    output::table::{display_all, display_range},
+    output::{
+        summary::{display_global_summary, display_session_detail},
+        table::{display_all, display_range},
+    },
     pcap::{
-        decoder::decode_capture_files,
-        metadata::DecodedFile,
-        parser::{read_capture_files, summarize_captures},
+        decoder::decode_capture_files, metadata::DecodedFile, parser::read_capture_files,
         types::CaptureFile,
     },
+    session::{builder::build_sessions, stats::compute_global_summary},
 };
 use clap::Parser;
 use cli::Cli;
@@ -31,5 +35,15 @@ fn main() {
     } else if let Some(range) = cli.range {
         display_range(&decoded_files, range[0], range[1]);
     }
-    println!("{:?}", summarize_captures(&capture_files));
+    let network_sessions = build_sessions(&decoded_files);
+
+    if cli.sessions {
+        display_session_detail(&network_sessions);
+    }
+    let source_files: Vec<PathBuf> = decoded_files
+        .iter()
+        .map(|df| df.source_file.clone())
+        .collect();
+    let global = compute_global_summary(&network_sessions, &source_files);
+    display_global_summary(&global);
 }

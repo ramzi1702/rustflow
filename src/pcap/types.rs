@@ -24,11 +24,3 @@ pub struct CaptureFile {
     pub format: CaptureFormat,
     pub packets: Vec<RawPacket>,
 }
-
-#[derive(Debug)]
-#[allow(dead_code)]
-pub struct CaptureReadSummary {
-    pub file_count: usize,
-    pub packet_count: usize,
-    pub total_captured_bytes: usize,
-}
