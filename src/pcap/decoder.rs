@@ -128,3 +128,62 @@ pub fn decode_capture_files(capture_files: &[CaptureFile]) -> Vec<DecodedFile> {
         })
         .collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::pcap::{
+        metadata::{NetworkMetadata, TransportMetadata},
+        parser::read_capture_files,
+    };
+    use std::path::PathBuf;
+
+    #[test]
+    fn decodes_ethernet_ipv4_and_tcp_flags() {
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("samples/http.pcap");
+        let captures = read_capture_files(vec![path]).unwrap();
+        let decoded = decode_capture_files(&captures);
+        let packets = &decoded[0].packets;
+
+        assert_eq!(packets.len(), 9);
+        let syn = &packets[0];
+        assert_eq!(syn.captured_len, 54);
+        assert_eq!(syn.ethernet.as_ref().unwrap().ether_type, 0x0800);
+        assert!(matches!(
+            syn.network,
+            Some(NetworkMetadata::Ipv4 { protocol: 6, .. })
+        ));
+        assert!(matches!(
+            syn.transport,
+            Some(TransportMetadata::Tcp {
+                src_port: 51000,
+                dst_port: 80,
+                syn: true,
+                ack: false,
+                fin: false,
+                rst: false,
+            })
+        ));
+        assert!(matches!(
+            packets[1].transport,
+            Some(TransportMetadata::Tcp {
+                syn: true,
+                ack: true,
+                ..
+            })
+        ));
+    }
+
+    #[test]
+    fn decodes_arp_and_udp() {
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("samples/mixed.pcapng");
+        let captures = read_capture_files(vec![path]).unwrap();
+        let packets = &decode_capture_files(&captures)[0].packets;
+
+        assert!(matches!(packets[0].network, Some(NetworkMetadata::Arp)));
+        assert!(matches!(
+            packets[4].transport,
+            Some(TransportMetadata::Udp { dst_port: 53, .. })
+        ));
+    }
+}

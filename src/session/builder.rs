@@ -288,3 +288,106 @@ fn session_packet_from_decoded(
         direction,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        pcap::{decoder::decode_capture_files, parser::read_capture_files},
+        session::stats::compute_session_stats,
+    };
+    use std::{path::PathBuf, time::Duration};
+
+    fn sessions_of(sample: &str) -> Vec<NetworkSession> {
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("samples")
+            .join(sample);
+        let captures = read_capture_files(vec![path]).expect("sample capture is readable");
+        build_sessions(&decode_capture_files(&captures))
+    }
+
+    #[test]
+    fn both_directions_of_a_tcp_connection_form_one_session() {
+        let sessions = sessions_of("http.pcap");
+
+        assert_eq!(sessions.len(), 1);
+        let session = &sessions[0];
+        assert_eq!(session.key.protocol, SessionProtocol::Tcp);
+        assert_eq!(session.packets.len(), 9);
+        assert_eq!(
+            session.key.endpoint_a,
+            Endpoint::Layer4(Layer4 {
+                ip: "192.168.1.10".parse().unwrap(),
+                port: 51000,
+            })
+        );
+        assert_eq!(
+            session.key.endpoint_b,
+            Endpoint::Layer4(Layer4 {
+                ip: "203.0.113.80".parse().unwrap(),
+                port: 80,
+            })
+        );
+    }
+
+    #[test]
+    fn tcp_session_statistics() {
+        let sessions = sessions_of("http.pcap");
+        let stats = compute_session_stats(&sessions[0]);
+
+        assert_eq!(stats.packet_count, 9);
+        assert_eq!(stats.total_bytes, 644);
+        assert_eq!(stats.packets_a_to_b, 5);
+        assert_eq!(stats.bytes_a_to_b, 336);
+        assert_eq!(stats.packets_b_to_a, 4);
+        assert_eq!(stats.bytes_b_to_a, 308);
+        assert_eq!(stats.duration, Some(Duration::from_millis(96)));
+    }
+
+    #[test]
+    fn arp_icmp_and_udp_sessions_from_pcapng() {
+        let sessions = sessions_of("mixed.pcapng");
+        let protocols: Vec<_> = sessions.iter().map(|s| s.key.protocol.clone()).collect();
+
+        // The ARP request goes to the broadcast MAC and the reply to the client
+        // MAC: two different layer-2 sessions.
+        assert_eq!(
+            protocols,
+            [
+                SessionProtocol::Arp,
+                SessionProtocol::Arp,
+                SessionProtocol::Icmpv4,
+                SessionProtocol::Udp,
+            ]
+        );
+        assert_eq!(sessions[2].packets.len(), 2);
+        assert_eq!(sessions[3].packets.len(), 2);
+    }
+
+    #[test]
+    fn pcapng_durations_use_the_interface_resolution() {
+        let sessions = sessions_of("mixed.pcapng");
+        let icmp = compute_session_stats(&sessions[2]);
+
+        // Echo request and reply are 50 ms apart in the capture.
+        assert_eq!(icmp.duration, Some(Duration::from_millis(50)));
+    }
+
+    #[test]
+    fn session_key_does_not_depend_on_packet_direction() {
+        let client = Endpoint::Layer3(Layer3 {
+            ip: "10.0.0.1".parse().unwrap(),
+        });
+        let server = Endpoint::Layer3(Layer3 {
+            ip: "10.0.0.2".parse().unwrap(),
+        });
+
+        let (forward, dir_f) =
+            normalize_session_key(SessionProtocol::Icmpv4, client.clone(), server.clone());
+        let (backward, dir_b) = normalize_session_key(SessionProtocol::Icmpv4, server, client);
+
+        assert_eq!(forward, backward);
+        assert!(matches!(dir_f, PacketDirection::AToB));
+        assert!(matches!(dir_b, PacketDirection::BToA));
+    }
+}
